@@ -29,7 +29,11 @@ export async function POST(
     const ctx = await requireRole(["student"]);
     const { sessionId } = await context.params;
     const rawBody = await req.json().catch(() => ({}));
-    const body = submitSchema.parse(rawBody) ?? { reason: "manual" };
+    const parsed = submitSchema.parse(rawBody);
+    const body = {
+      reason: parsed?.reason ?? ("manual" as const),
+      pending_answers: parsed?.pending_answers ?? [],
+    };
 
     const admin = createAdminClient();
     const { data: session, error: sessErr } = await admin
